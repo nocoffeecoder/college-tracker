@@ -1,6 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'collegeTracker_colleges';
+const THEME_KEY = 'collegeTracker_theme';
 
 /**
  * Retrieves the colleges array from localStorage.
@@ -43,7 +44,7 @@ const renderColleges = () => {
       </div>
       <div class="college-card-details">
         <span><strong>Deadline:</strong> ${escapeHtml(deadlineText)}</span>
-        <span><strong>Status:</strong> ${escapeHtml(college.status)}</span>
+        <span class="status-badge" data-status="${escapeHtml(college.status)}">${escapeHtml(college.status)}</span>
       </div>
       ${college.notes ? `<div class="college-card-notes">${escapeHtml(college.notes)}</div>` : ''}
     `;
@@ -123,11 +124,41 @@ const initTabs = () => {
 };
 
 /**
- * Initializes the application. Sets up tab navigation,
+ * Initializes the theme from localStorage or system preference.
+ * Applies the saved theme to the document element.
+ */
+const initTheme = () => {
+  const saved = localStorage.getItem(THEME_KEY);
+  if (saved === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  } else if (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
+};
+
+/**
+ * Toggles between light and dark themes.
+ * Persists the choice to localStorage.
+ */
+const toggleTheme = () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  if (isDark) {
+    document.documentElement.removeAttribute('data-theme');
+    localStorage.setItem(THEME_KEY, 'light');
+  } else {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    localStorage.setItem(THEME_KEY, 'dark');
+  }
+};
+
+/**
+ * Initializes the application. Sets up tab navigation, theme toggle,
  * attaches the college form listener, and renders saved colleges.
  */
 const init = () => {
+  initTheme();
   initTabs();
+  document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
   document.getElementById('college-form').addEventListener('submit', handleAddCollege);
   renderColleges();
 };
