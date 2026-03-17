@@ -103,7 +103,43 @@
     </section>
 
     <section id="essays" class="tab-content">
-      <p>Essays coming soon.</p>
+      <div id="essay-form-container" class="form-container">
+        <h2>Add Essay</h2>
+        <form id="essay-form">
+          <label for="essay-school">School</label>
+          <select id="essay-school" required>
+            <option value="" disabled selected>Select a college...</option>
+          </select>
+
+          <label for="essay-prompt">Prompt</label>
+          <textarea id="essay-prompt" rows="2" required></textarea>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="essay-word-limit">Word Limit</label>
+              <input type="number" id="essay-word-limit" min="1">
+            </div>
+            <div class="form-field">
+              <label for="essay-word-count">Current Words</label>
+              <input type="number" id="essay-word-count" min="0" value="0">
+            </div>
+          </div>
+
+          <label for="essay-status">Status</label>
+          <select id="essay-status">
+            <option value="Not Started">Not Started</option>
+            <option value="Drafting">Drafting</option>
+            <option value="Revising">Revising</option>
+            <option value="Done">Done</option>
+          </select>
+
+          <label for="essay-notes">Notes</label>
+          <textarea id="essay-notes" rows="2"></textarea>
+
+          <button type="submit">Add Essay</button>
+        </form>
+      </div>
+      <div id="essay-list"></div>
     </section>
 
     <section id="deadlines" class="tab-content">

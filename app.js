@@ -2,6 +2,7 @@
 
 const STORAGE_KEY = 'collegeTracker_colleges';
 const ACTIVITIES_KEY = 'collegeTracker_activities';
+const ESSAYS_KEY = 'collegeTracker_essays';
 const THEME_KEY = 'collegeTracker_theme';
 
 const ACTIVITY_CATEGORY_ORDER = ['Academic', 'Athletic', 'Arts', 'Community Service', 'Work', 'Other'];
@@ -292,6 +293,142 @@ const updateActivityCharCounter = () => {
   counter.classList.toggle('over-limit', len >= 150);
 };
 
+// ── Essays ──────────────────────────────────────────────
+
+/**
+ * Retrieves the essays array from localStorage.
+ * @returns {Array<Object>} The saved essays, or an empty array.
+ */
+const getEssays = () => {
+  const data = localStorage.getItem(ESSAYS_KEY);
+  return data ? JSON.parse(data) : [];
+};
+
+/**
+ * Saves the essays array to localStorage.
+ * @param {Array<Object>} essays - The essays array to persist.
+ */
+const saveEssays = (essays) => {
+  localStorage.setItem(ESSAYS_KEY, JSON.stringify(essays));
+};
+
+/**
+ * Populates the essay school dropdown with colleges from localStorage.
+ */
+const populateEssaySchoolDropdown = () => {
+  const select = document.getElementById('essay-school');
+  const colleges = getColleges();
+  const current = select.value;
+
+  select.innerHTML = '<option value="" disabled selected>Select a college...</option>';
+  for (const c of colleges) {
+    const opt = document.createElement('option');
+    opt.value = c.name;
+    opt.textContent = c.name;
+    select.appendChild(opt);
+  }
+
+  if (current) select.value = current;
+};
+
+/**
+ * Renders all essays as cards inside #essay-list,
+ * grouped by school name.
+ */
+const renderEssays = () => {
+  const list = document.getElementById('essay-list');
+  const essays = getEssays();
+  list.innerHTML = '';
+
+  const grouped = {};
+  for (const essay of essays) {
+    if (!grouped[essay.school]) grouped[essay.school] = [];
+    grouped[essay.school].push(essay);
+  }
+
+  for (const school of Object.keys(grouped).sort()) {
+    const group = document.createElement('div');
+    group.className = 'essay-school-group';
+
+    const label = document.createElement('div');
+    label.className = 'essay-school-label';
+    label.textContent = school;
+    group.appendChild(label);
+
+    for (const essay of grouped[school]) {
+      const card = document.createElement('div');
+      card.className = 'essay-card';
+
+      const wordLimit = Number(essay.wordLimit) || 0;
+      const wordCount = Number(essay.wordCount) || 0;
+      const pct = wordLimit > 0 ? Math.min((wordCount / wordLimit) * 100, 100) : 0;
+      const isOver = wordLimit > 0 && wordCount > wordLimit;
+
+      card.innerHTML = `
+        <div class="essay-card-header">
+          <div class="essay-card-prompt">${escapeHtml(essay.prompt)}</div>
+          <button class="delete-btn">Delete</button>
+        </div>
+        <div class="essay-card-details">
+          <span class="status-badge" data-status="${escapeHtml(essay.status)}">${escapeHtml(essay.status)}</span>
+          <span>${escapeHtml(String(wordCount))}${wordLimit ? ' / ' + escapeHtml(String(wordLimit)) + ' words' : ' words'}</span>
+        </div>
+        ${wordLimit ? `
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill${isOver ? ' over-limit' : ''}" style="width: ${isOver ? 100 : pct}%"></div>
+          </div>
+        ` : ''}
+        ${essay.notes ? `<div class="essay-card-notes">${escapeHtml(essay.notes)}</div>` : ''}
+      `;
+
+      card.querySelector('.delete-btn').addEventListener('click', () => handleDeleteEssay(essay.id));
+
+      group.appendChild(card);
+    }
+
+    list.appendChild(group);
+  }
+};
+
+/**
+ * Handles the essay form submission. Creates a new essay,
+ * saves it, re-renders, and resets the form.
+ * @param {Event} event - The form submit event.
+ */
+const handleAddEssay = (event) => {
+  event.preventDefault();
+
+  const school = document.getElementById('essay-school').value;
+  const prompt = document.getElementById('essay-prompt').value.trim();
+  if (!school || !prompt) return;
+
+  const essay = {
+    id: Date.now(),
+    school,
+    prompt,
+    wordLimit: document.getElementById('essay-word-limit').value,
+    wordCount: document.getElementById('essay-word-count').value || '0',
+    status: document.getElementById('essay-status').value,
+    notes: document.getElementById('essay-notes').value.trim(),
+  };
+
+  const essays = getEssays();
+  essays.push(essay);
+  saveEssays(essays);
+  renderEssays();
+  event.target.reset();
+};
+
+/**
+ * Deletes an essay by its ID, saves, and re-renders.
+ * @param {number} id - The essay ID to remove.
+ */
+const handleDeleteEssay = (id) => {
+  const essays = getEssays().filter((e) => e.id !== id);
+  saveEssays(essays);
+  renderEssays();
+};
+
 /**
  * Initializes tab navigation by attaching click listeners
  * to all tab buttons. Toggles the active class on buttons
@@ -308,6 +445,8 @@ const initTabs = () => {
 
       btn.classList.add('active');
       document.getElementById(btn.dataset.tab).classList.add('active');
+
+      if (btn.dataset.tab === 'essays') populateEssaySchoolDropdown();
     });
   }
 };
@@ -352,8 +491,11 @@ const init = () => {
   document.getElementById('activity-form').addEventListener('submit', handleActivitySubmit);
   document.getElementById('activity-cancel-btn').addEventListener('click', resetActivityForm);
   document.getElementById('activity-desc').addEventListener('input', updateActivityCharCounter);
+  document.getElementById('essay-form').addEventListener('submit', handleAddEssay);
   renderColleges();
   renderActivities();
+  populateEssaySchoolDropdown();
+  renderEssays();
 };
 
 document.addEventListener('DOMContentLoaded', init);
