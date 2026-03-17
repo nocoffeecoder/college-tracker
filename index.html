@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College Application Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>College Application Tracker</h1>
+    <nav id="tab-nav">
+      <button class="tab-btn active" data-tab="colleges">Colleges</button>
+      <button class="tab-btn" data-tab="activities">Activities</button>
+      <button class="tab-btn" data-tab="essays">Essays</button>
+      <button class="tab-btn" data-tab="deadlines">Deadlines</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="colleges" class="tab-content active">
+      <div id="college-form-container">
+        <h2>Add College</h2>
+        <form id="college-form">
+          <label for="college-name">School Name</label>
+          <input type="text" id="college-name" required>
+
+          <label for="college-deadline">Application Deadline</label>
+          <input type="date" id="college-deadline">
+
+          <label for="college-status">Status</label>
+          <select id="college-status">
+            <option value="Researching">Researching</option>
+            <option value="Applying">Applying</option>
+            <option value="Submitted">Submitted</option>
+            <option value="Decision Received">Decision Received</option>
+          </select>
+
+          <label for="college-notes">Notes</label>
+          <textarea id="college-notes" rows="3"></textarea>
+
+          <button type="submit">Add College</button>
+        </form>
+      </div>
+      <div id="college-list"></div>
+    </section>
+
+    <section id="activities" class="tab-content">
+      <p>Activities coming soon.</p>
+    </section>
+
+    <section id="essays" class="tab-content">
+      <p>Essays coming soon.</p>
+    </section>
+
+    <section id="deadlines" class="tab-content">
+      <p>Deadlines coming soon.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
