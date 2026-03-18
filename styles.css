@@ -97,6 +97,68 @@ header h1 {
   display: inline;
 }
 
+/* Summary Bar */
+#summary-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+}
+
+.summary-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.625rem 0.5rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.summary-stat:last-child {
+  border-right: none;
+}
+
+.summary-value {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.summary-label {
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.45);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 0.125rem;
+}
+
+@media (max-width: 400px) {
+  #summary-bar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .summary-stat {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .summary-stat:nth-child(2) {
+    border-right: none;
+  }
+
+  .summary-stat:nth-child(3),
+  .summary-stat:nth-child(4) {
+    border-bottom: none;
+  }
+}
+
 /* Tab Navigation */
 #tab-nav {
   display: flex;

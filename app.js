@@ -72,6 +72,19 @@ const escapeHtml = (str) => {
 };
 
 /**
+ * Calculates the number of days between today and a given date string.
+ * Positive means in the future, negative means in the past.
+ * @param {string} dateStr - An ISO date string (YYYY-MM-DD).
+ * @returns {number} Days remaining (negative if past).
+ */
+const daysUntil = (dateStr) => {
+  const target = new Date(dateStr + 'T00:00:00');
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((target - today) / (1000 * 60 * 60 * 24));
+};
+
+/**
  * Handles the college form submission. Creates a new college
  * object, saves it, re-renders the list, and resets the form.
  * @param {Event} event - The form submit event.
@@ -94,6 +107,7 @@ const handleAddCollege = (event) => {
   colleges.push(college);
   saveColleges(colleges);
   renderColleges();
+  renderSummaryBar();
   event.target.reset();
 };
 
@@ -105,6 +119,7 @@ const handleDeleteCollege = (id) => {
   const colleges = getColleges().filter((c) => c.id !== id);
   saveColleges(colleges);
   renderColleges();
+  renderSummaryBar();
 };
 
 // ── Activities ──────────────────────────────────────────
@@ -228,6 +243,7 @@ const handleActivitySubmit = (event) => {
 
   saveActivities(activities);
   renderActivities();
+  renderSummaryBar();
   resetActivityForm();
 };
 
@@ -277,6 +293,7 @@ const handleDeleteActivity = (id) => {
   const activities = getActivities().filter((a) => a.id !== id);
   saveActivities(activities);
   renderActivities();
+  renderSummaryBar();
 
   const editId = document.getElementById('activity-edit-id').value;
   if (editId && Number(editId) === id) resetActivityForm();
@@ -416,6 +433,7 @@ const handleAddEssay = (event) => {
   essays.push(essay);
   saveEssays(essays);
   renderEssays();
+  renderSummaryBar();
   event.target.reset();
 };
 
@@ -427,6 +445,7 @@ const handleDeleteEssay = (id) => {
   const essays = getEssays().filter((e) => e.id !== id);
   saveEssays(essays);
   renderEssays();
+  renderSummaryBar();
 };
 
 // ── Deadlines ──────────────────────────────────────────
@@ -466,19 +485,6 @@ const buildDeadlineTimeline = () => {
 
   items.sort((a, b) => a.date.localeCompare(b.date));
   return items;
-};
-
-/**
- * Calculates the number of days between today and a given date string.
- * Positive means in the future, negative means in the past.
- * @param {string} dateStr - An ISO date string (YYYY-MM-DD).
- * @returns {number} Days remaining (negative if past).
- */
-const daysUntil = (dateStr) => {
-  const target = new Date(dateStr + 'T00:00:00');
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((target - today) / (1000 * 60 * 60 * 24));
 };
 
 /**
@@ -547,6 +553,40 @@ const renderDeadlines = () => {
     `;
 
     list.appendChild(row);
+  }
+};
+
+// ── Summary Bar ────────────────────────────────────────
+
+/**
+ * Updates the summary bar with live stats from localStorage.
+ * Shows total colleges, essays done vs total, activities count,
+ * and the next upcoming deadline with days remaining.
+ */
+const renderSummaryBar = () => {
+  const colleges = getColleges();
+  const essays = getEssays();
+  const activities = getActivities();
+
+  document.getElementById('stat-colleges').textContent = colleges.length;
+  const essaysDone = essays.filter((e) => e.status === 'Done').length;
+  document.getElementById('stat-essays').textContent = `${essaysDone} / ${essays.length}`;
+  document.getElementById('stat-activities').textContent = activities.length;
+
+  const upcoming = colleges
+    .filter((c) => c.deadline)
+    .map((c) => ({ name: c.name, days: daysUntil(c.deadline) }))
+    .filter((c) => c.days >= 0)
+    .sort((a, b) => a.days - b.days);
+
+  const deadlineEl = document.getElementById('stat-next-deadline');
+  if (upcoming.length > 0) {
+    const next = upcoming[0];
+    deadlineEl.textContent = `${next.name} · ${next.days}d`;
+    deadlineEl.title = `${next.name} in ${next.days} day${next.days !== 1 ? 's' : ''}`;
+  } else {
+    deadlineEl.textContent = '—';
+    deadlineEl.title = '';
   }
 };
 
@@ -619,6 +659,7 @@ const init = () => {
   populateEssaySchoolDropdown();
   renderEssays();
   renderDeadlines();
+  renderSummaryBar();
 };
 
 document.addEventListener('DOMContentLoaded', init);
