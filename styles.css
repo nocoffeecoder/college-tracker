@@ -680,6 +680,131 @@ main {
   padding: 3rem 0;
 }
 
+/* Deadline Timeline */
+.deadline-empty {
+  text-align: center;
+  color: var(--color-text-light);
+  font-size: 0.875rem;
+  padding: 3rem 0;
+}
+
+.deadline-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  padding: 0.875rem 1.25rem;
+  margin-bottom: 0.5rem;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.15s;
+  border-left: 3px solid var(--color-primary);
+}
+
+.deadline-row:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.deadline-row.deadline-urgent {
+  border-left-color: #dc2626;
+}
+
+.deadline-row.deadline-soon {
+  border-left-color: #f59e0b;
+}
+
+.deadline-row.deadline-past {
+  border-left-color: #94a3b8;
+  opacity: 0.6;
+}
+
+.deadline-date-col {
+  flex-shrink: 0;
+  min-width: 120px;
+}
+
+.deadline-date {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.deadline-days {
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-top: 0.125rem;
+  color: var(--color-text-light);
+}
+
+.deadline-days.deadline-urgent {
+  color: #dc2626;
+}
+
+.deadline-days.deadline-soon {
+  color: #f59e0b;
+}
+
+.deadline-days.deadline-past {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .deadline-days.deadline-urgent {
+  color: #f87171;
+}
+
+[data-theme="dark"] .deadline-days.deadline-soon {
+  color: #fbbf24;
+}
+
+.deadline-info-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.deadline-school {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.deadline-label {
+  font-size: 0.8125rem;
+  color: var(--color-text-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.deadline-status-col {
+  flex-shrink: 0;
+}
+
+@media (max-width: 500px) {
+  .deadline-row {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .deadline-date-col {
+    min-width: auto;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .deadline-info-col {
+    width: 100%;
+  }
+
+  .deadline-status-col {
+    width: 100%;
+  }
+}
+
 /* Placeholder tab content */
 .tab-content > p {
   text-align: center;

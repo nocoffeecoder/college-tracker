@@ -429,6 +429,127 @@ const handleDeleteEssay = (id) => {
   renderEssays();
 };
 
+// ── Deadlines ──────────────────────────────────────────
+
+/**
+ * Builds a unified timeline of deadlines from colleges and essays,
+ * sorted by date (soonest first). Each item includes school name,
+ * description, days remaining, and status.
+ * @returns {Array<Object>} Sorted array of deadline items.
+ */
+const buildDeadlineTimeline = () => {
+  const colleges = getColleges();
+  const essays = getEssays();
+  const items = [];
+
+  for (const c of colleges) {
+    if (!c.deadline) continue;
+    items.push({
+      school: c.name,
+      label: 'Application Deadline',
+      date: c.deadline,
+      status: c.status,
+    });
+  }
+
+  for (const e of essays) {
+    const college = colleges.find((c) => c.name === e.school);
+    const deadline = college ? college.deadline : null;
+    if (!deadline) continue;
+    items.push({
+      school: e.school,
+      label: `Essay: ${e.prompt.length > 50 ? e.prompt.slice(0, 50) + '…' : e.prompt}`,
+      date: deadline,
+      status: e.status,
+    });
+  }
+
+  items.sort((a, b) => a.date.localeCompare(b.date));
+  return items;
+};
+
+/**
+ * Calculates the number of days between today and a given date string.
+ * Positive means in the future, negative means in the past.
+ * @param {string} dateStr - An ISO date string (YYYY-MM-DD).
+ * @returns {number} Days remaining (negative if past).
+ */
+const daysUntil = (dateStr) => {
+  const target = new Date(dateStr + 'T00:00:00');
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((target - today) / (1000 * 60 * 60 * 24));
+};
+
+/**
+ * Returns a CSS urgency class based on how many days remain.
+ * @param {number} days - Days until the deadline.
+ * @returns {string} CSS class: 'deadline-past', 'deadline-urgent', 'deadline-soon', or ''.
+ */
+const getUrgencyClass = (days) => {
+  if (days < 0) return 'deadline-past';
+  if (days <= 7) return 'deadline-urgent';
+  if (days <= 30) return 'deadline-soon';
+  return '';
+};
+
+/**
+ * Formats a days-remaining value into a human-readable label.
+ * @param {number} days - Days until the deadline.
+ * @returns {string} A formatted label like "3 days left" or "2 days ago".
+ */
+const formatDaysRemaining = (days) => {
+  if (days < 0) return `${Math.abs(days)} day${Math.abs(days) !== 1 ? 's' : ''} ago`;
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  return `${days} day${days !== 1 ? 's' : ''} left`;
+};
+
+/**
+ * Renders the unified deadline timeline inside #deadline-list.
+ * Pulls data automatically from colleges and essays in localStorage.
+ */
+const renderDeadlines = () => {
+  const list = document.getElementById('deadline-list');
+  const items = buildDeadlineTimeline();
+  list.innerHTML = '';
+
+  if (items.length === 0) {
+    list.innerHTML = '<div class="deadline-empty">No deadlines to show. Add colleges with deadlines to get started.</div>';
+    return;
+  }
+
+  for (const item of items) {
+    const days = daysUntil(item.date);
+    const urgency = getUrgencyClass(days);
+    const dateDisplay = new Date(item.date + 'T00:00:00').toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+
+    const row = document.createElement('div');
+    row.className = `deadline-row ${urgency}`;
+
+    row.innerHTML = `
+      <div class="deadline-date-col">
+        <div class="deadline-date">${escapeHtml(dateDisplay)}</div>
+        <div class="deadline-days ${urgency}">${escapeHtml(formatDaysRemaining(days))}</div>
+      </div>
+      <div class="deadline-info-col">
+        <div class="deadline-school">${escapeHtml(item.school)}</div>
+        <div class="deadline-label">${escapeHtml(item.label)}</div>
+      </div>
+      <div class="deadline-status-col">
+        <span class="status-badge" data-status="${escapeHtml(item.status)}">${escapeHtml(item.status)}</span>
+      </div>
+    `;
+
+    list.appendChild(row);
+  }
+};
+
 /**
  * Initializes tab navigation by attaching click listeners
  * to all tab buttons. Toggles the active class on buttons
@@ -447,6 +568,7 @@ const initTabs = () => {
       document.getElementById(btn.dataset.tab).classList.add('active');
 
       if (btn.dataset.tab === 'essays') populateEssaySchoolDropdown();
+      if (btn.dataset.tab === 'deadlines') renderDeadlines();
     });
   }
 };
@@ -496,6 +618,7 @@ const init = () => {
   renderActivities();
   populateEssaySchoolDropdown();
   renderEssays();
+  renderDeadlines();
 };
 
 document.addEventListener('DOMContentLoaded', init);
