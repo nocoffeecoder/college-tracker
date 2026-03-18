@@ -69,6 +69,29 @@ header h1 {
   letter-spacing: -0.01em;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#export-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 6px;
+  padding: 0.375rem 0.625rem;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #ffffff;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+
+#export-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
 #theme-toggle {
   background: rgba(255, 255, 255, 0.1);
   border: none;
@@ -989,4 +1012,122 @@ main {
   color: var(--color-text-light);
   padding: 3rem 0;
   font-size: 0.875rem;
+}
+
+/* Print View — hidden on screen */
+#print-view {
+  display: none;
+}
+
+/* Print Styles */
+@media print {
+  @page {
+    margin: 0.75in;
+    size: letter;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+
+  header,
+  main {
+    display: none !important;
+  }
+
+  #print-view {
+    display: block !important;
+  }
+
+  .print-header {
+    text-align: center;
+    margin-bottom: 1.5em;
+    padding-bottom: 0.75em;
+    border-bottom: 2px solid #000000;
+  }
+
+  .print-header h1 {
+    font-size: 18pt;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .print-header p {
+    font-size: 9pt;
+    color: #555555;
+    margin: 0.25em 0 0;
+  }
+
+  .print-section {
+    margin-bottom: 1.25em;
+  }
+
+  .print-section h2 {
+    font-size: 13pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid #333333;
+    padding-bottom: 0.2em;
+    margin: 0 0 0.5em;
+  }
+
+  .print-section h3 {
+    font-size: 10pt;
+    font-weight: 600;
+    color: #444444;
+    margin: 0.75em 0 0.25em;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .print-entry {
+    margin-bottom: 0.5em;
+    padding-left: 0.5em;
+    break-inside: avoid;
+  }
+
+  .print-entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .print-entry-header strong {
+    font-size: 11pt;
+  }
+
+  .print-entry-header span {
+    font-size: 9pt;
+    color: #555555;
+    flex-shrink: 0;
+    margin-left: 1em;
+  }
+
+  .print-entry-sub {
+    font-size: 10pt;
+    color: #333333;
+  }
+
+  .print-entry-desc {
+    font-size: 10pt;
+    color: #444444;
+    margin-top: 0.1em;
+  }
+
+  .print-entry-continuing {
+    font-size: 9pt;
+    font-style: italic;
+    color: #555555;
+  }
+
+  .print-empty {
+    font-size: 10pt;
+    color: #888888;
+    font-style: italic;
+  }
 }

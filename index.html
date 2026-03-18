@@ -10,10 +10,13 @@
   <header>
     <div class="header-top">
       <h1>Activities & Extracurriculars Tracker</h1>
-      <button id="theme-toggle" aria-label="Toggle dark mode">
-        <span class="theme-icon-light">&#9790;</span>
-        <span class="theme-icon-dark">&#9788;</span>
-      </button>
+      <div class="header-actions">
+        <button id="export-btn" aria-label="Export PDF">&#128438; Export</button>
+        <button id="theme-toggle" aria-label="Toggle dark mode">
+          <span class="theme-icon-light">&#9790;</span>
+          <span class="theme-icon-dark">&#9788;</span>
+        </button>
+      </div>
     </div>
     <div id="summary-bar">
       <div class="summary-stat">
@@ -190,6 +193,8 @@
       </div>
     </section>
   </main>
+
+  <div id="print-view"></div>
 
   <script src="app.js"></script>
 </body>

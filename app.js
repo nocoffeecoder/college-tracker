@@ -749,6 +749,81 @@ const renderSummaryBar = () => {
   }
 };
 
+// ── PDF Export ─────────────────────────────────────────
+
+/**
+ * Builds a clean, resume-formatted HTML summary of Awards and
+ * Activities into #print-view for the browser print dialog.
+ */
+const buildPrintView = () => {
+  const view = document.getElementById('print-view');
+  const awards = getAwards();
+  const activities = getActivities();
+  const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  let html = `<div class="print-header"><h1>Activities &amp; Extracurriculars</h1><p>${escapeHtml(today)}</p></div>`;
+
+  /* Awards & Honors */
+  html += '<div class="print-section"><h2>Awards &amp; Honors</h2>';
+  if (awards.length === 0) {
+    html += '<p class="print-empty">No awards recorded.</p>';
+  } else {
+    for (const level of AWARD_LEVEL_ORDER) {
+      const group = awards.filter((a) => a.level === level);
+      if (group.length === 0) continue;
+      html += `<h3>${escapeHtml(level)}</h3>`;
+      for (const a of group) {
+        const dateText = a.date ? new Date(a.date + 'T00:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'short' }) : '';
+        html += '<div class="print-entry">';
+        html += `<div class="print-entry-header"><strong>${escapeHtml(a.name)}</strong>`;
+        if (dateText) html += `<span>${escapeHtml(dateText)}</span>`;
+        html += '</div>';
+        if (a.org) html += `<div class="print-entry-sub">${escapeHtml(a.org)}</div>`;
+        if (a.description) html += `<div class="print-entry-desc">${escapeHtml(a.description)}</div>`;
+        html += '</div>';
+      }
+    }
+  }
+  html += '</div>';
+
+  /* Activities */
+  html += '<div class="print-section"><h2>Activities</h2>';
+  if (activities.length === 0) {
+    html += '<p class="print-empty">No activities recorded.</p>';
+  } else {
+    for (const cat of ACTIVITY_CATEGORY_ORDER) {
+      const group = activities.filter((a) => a.category === cat);
+      if (group.length === 0) continue;
+      html += `<h3>${escapeHtml(cat)}</h3>`;
+      for (const act of group) {
+        html += '<div class="print-entry">';
+        html += `<div class="print-entry-header"><strong>${escapeHtml(act.name)}</strong>`;
+        const meta = [];
+        if (act.hours) meta.push(`${act.hours} hrs/wk`);
+        if (act.weeks) meta.push(`${act.weeks} wks/yr`);
+        if (meta.length) html += `<span>${escapeHtml(meta.join(' · '))}</span>`;
+        html += '</div>';
+        const sub = [act.role, act.org].filter(Boolean).join(' — ');
+        if (sub) html += `<div class="print-entry-sub">${escapeHtml(sub)}</div>`;
+        if (act.description) html += `<div class="print-entry-desc">${escapeHtml(act.description)}</div>`;
+        if (act.continueInCollege) html += '<div class="print-entry-continuing">Will continue in college</div>';
+        html += '</div>';
+      }
+    }
+  }
+  html += '</div>';
+
+  view.innerHTML = html;
+};
+
+/**
+ * Populates the print view and triggers the browser print dialog.
+ */
+const handleExport = () => {
+  buildPrintView();
+  window.print();
+};
+
 // ── Navigation & Theme ─────────────────────────────────
 
 /**
@@ -809,6 +884,7 @@ const init = () => {
   initTheme();
   initTabs();
   document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+  document.getElementById('export-btn').addEventListener('click', handleExport);
   document.getElementById('award-form').addEventListener('submit', handleAddAward);
   document.getElementById('award-desc').addEventListener('input', updateAwardCharCounter);
   document.getElementById('activity-form').addEventListener('submit', handleActivitySubmit);
