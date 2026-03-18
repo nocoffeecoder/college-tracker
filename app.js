@@ -387,19 +387,54 @@ const saveGoals = (goals) => {
 };
 
 /**
+ * Updates a goal's status by ID, saves, and re-renders.
+ * Sets completedDate when marking Done, clears it otherwise.
+ * @param {number} id - The goal ID to update.
+ * @param {string} newStatus - The new status value.
+ */
+const handleGoalStatusChange = (id, newStatus) => {
+  const goals = getGoals();
+  const goal = goals.find((g) => g.id === id);
+  if (!goal) return;
+
+  if (newStatus === 'Done') {
+    if (!confirm(`Mark "${goal.title}" as complete?`)) {
+      renderGoals();
+      return;
+    }
+  }
+
+  goal.status = newStatus;
+  if (newStatus === 'Done') {
+    goal.completedDate = new Date().toISOString().split('T')[0];
+  } else {
+    delete goal.completedDate;
+  }
+
+  saveGoals(goals);
+  renderGoals();
+  renderSummaryBar();
+};
+
+/**
  * Renders all goals as cards inside #goal-list,
- * grouped by category in a fixed order.
+ * grouped by category in a fixed order. Active goals show
+ * a status dropdown. Completed goals appear in a ghost-style
+ * "Completed" subsection at the bottom.
  */
 const renderGoals = () => {
   const list = document.getElementById('goal-list');
   const goals = getGoals();
   list.innerHTML = '';
 
+  const activeGoals = goals.filter((g) => g.status !== 'Done');
+  const completedGoals = goals.filter((g) => g.status === 'Done');
+
   const grouped = {};
   for (const cat of GOAL_CATEGORY_ORDER) {
     grouped[cat] = [];
   }
-  for (const g of goals) {
+  for (const g of activeGoals) {
     if (!grouped[g.category]) grouped[g.category] = [];
     grouped[g.category].push(g);
   }
@@ -418,12 +453,13 @@ const renderGoals = () => {
     for (const goal of grouped[cat]) {
       const card = document.createElement('div');
       card.className = 'goal-card';
+      card.dataset.status = goal.status;
 
       const deadlineText = goal.deadline
         ? new Date(goal.deadline + 'T00:00:00').toLocaleDateString()
         : '';
       const days = goal.deadline ? daysUntil(goal.deadline) : null;
-      const daysText = days !== null && goal.status !== 'Done' ? formatDaysRemaining(days) : '';
+      const daysText = days !== null ? formatDaysRemaining(days) : '';
 
       card.innerHTML = `
         <div class="goal-card-header">
@@ -431,7 +467,11 @@ const renderGoals = () => {
           <button class="delete-btn">Delete</button>
         </div>
         <div class="goal-card-details">
-          <span class="status-badge" data-status="${escapeHtml(goal.status)}">${escapeHtml(goal.status)}</span>
+          <select class="goal-status-select" data-id="${goal.id}">
+            <option value="Not Started"${goal.status === 'Not Started' ? ' selected' : ''}>Not Started</option>
+            <option value="In Progress"${goal.status === 'In Progress' ? ' selected' : ''}>In Progress</option>
+            <option value="Done"${goal.status === 'Done' ? ' selected' : ''}>Done</option>
+          </select>
           <span class="priority-badge" data-priority="${escapeHtml(goal.priority)}">${escapeHtml(goal.priority)}</span>
           ${deadlineText ? `<span>${escapeHtml(deadlineText)}</span>` : ''}
           ${daysText ? `<span class="goal-days-remaining">${escapeHtml(daysText)}</span>` : ''}
@@ -439,11 +479,50 @@ const renderGoals = () => {
         ${goal.notes ? `<div class="goal-card-notes">${escapeHtml(goal.notes)}</div>` : ''}
       `;
 
+      card.querySelector('.goal-status-select').addEventListener('change', (e) => {
+        handleGoalStatusChange(goal.id, e.target.value);
+      });
       card.querySelector('.delete-btn').addEventListener('click', () => handleDeleteGoal(goal.id));
       group.appendChild(card);
     }
 
     list.appendChild(group);
+  }
+
+  if (completedGoals.length > 0) {
+    const section = document.createElement('div');
+    section.className = 'completed-section';
+
+    const title = document.createElement('div');
+    title.className = 'completed-section-title';
+    title.textContent = 'Completed';
+    section.appendChild(title);
+
+    for (const goal of completedGoals) {
+      const card = document.createElement('div');
+      card.className = 'goal-card goal-card-completed';
+
+      const completedText = goal.completedDate
+        ? new Date(goal.completedDate + 'T00:00:00').toLocaleDateString()
+        : '';
+
+      card.innerHTML = `
+        <div class="goal-card-header">
+          <h3>${escapeHtml(goal.title)}</h3>
+          <button class="delete-btn">Delete</button>
+        </div>
+        <div class="goal-card-details">
+          <span class="status-badge" data-status="Done">Done</span>
+          <span class="priority-badge" data-priority="${escapeHtml(goal.priority)}">${escapeHtml(goal.priority)}</span>
+          ${completedText ? `<span>Completed ${escapeHtml(completedText)}</span>` : ''}
+        </div>
+      `;
+
+      card.querySelector('.delete-btn').addEventListener('click', () => handleDeleteGoal(goal.id));
+      section.appendChild(card);
+    }
+
+    list.appendChild(section);
   }
 };
 

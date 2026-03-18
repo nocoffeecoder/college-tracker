@@ -786,6 +786,59 @@ main {
   line-height: 1.5;
 }
 
+/* Goal Status Dropdown */
+.goal-status-select {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-block;
+  padding: 0.125rem 1.25rem 0.125rem 0.625rem;
+  border-radius: 10rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--color-border);
+  background: var(--color-input-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2364748b'/%3E%3C/svg%3E") no-repeat right 0.5rem center;
+  background-size: 8px;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.goal-status-select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+/* Completed Section */
+.completed-section {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.completed-section-title {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-light);
+  margin-bottom: 0.5rem;
+  padding-left: 0.125rem;
+}
+
+.goal-card[data-status="In Progress"] {
+  border-left: 3px solid var(--color-primary);
+}
+
+.goal-card-completed {
+  opacity: 0.5;
+}
+
+.goal-card-completed:hover {
+  box-shadow: var(--shadow-sm);
+  opacity: 0.7;
+}
+
 #goal-list:empty::after {
   content: "No goals added yet.";
   display: block;
