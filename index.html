@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>College Application Tracker</title>
+  <title>Activities & Extracurriculars Tracker</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header>
     <div class="header-top">
-      <h1>College Application Tracker</h1>
+      <h1>Activities & Extracurriculars Tracker</h1>
       <button id="theme-toggle" aria-label="Toggle dark mode">
         <span class="theme-icon-light">&#9790;</span>
         <span class="theme-icon-dark">&#9788;</span>
@@ -17,59 +17,66 @@
     </div>
     <div id="summary-bar">
       <div class="summary-stat">
-        <span class="summary-value" id="stat-colleges">0</span>
-        <span class="summary-label">Colleges</span>
-      </div>
-      <div class="summary-stat">
-        <span class="summary-value" id="stat-essays">0 / 0</span>
-        <span class="summary-label">Essays Done</span>
-      </div>
-      <div class="summary-stat">
         <span class="summary-value" id="stat-activities">0</span>
         <span class="summary-label">Activities</span>
       </div>
       <div class="summary-stat">
-        <span class="summary-value" id="stat-next-deadline">—</span>
-        <span class="summary-label">Next Deadline</span>
+        <span class="summary-value" id="stat-awards">0</span>
+        <span class="summary-label">Awards</span>
+      </div>
+      <div class="summary-stat">
+        <span class="summary-value" id="stat-goals">0 / 0</span>
+        <span class="summary-label">Goals Done</span>
+      </div>
+      <div class="summary-stat">
+        <span class="summary-value" id="stat-next-goal">—</span>
+        <span class="summary-label">Next Goal</span>
       </div>
     </div>
     <nav id="tab-nav">
-      <button class="tab-btn active" data-tab="colleges">Colleges</button>
-      <button class="tab-btn" data-tab="activities">Activities</button>
-      <button class="tab-btn" data-tab="essays">Essays</button>
-      <button class="tab-btn" data-tab="deadlines">Deadlines</button>
+      <button class="tab-btn" data-tab="awards">Awards</button>
+      <button class="tab-btn active" data-tab="activities">Activities</button>
+      <button class="tab-btn" data-tab="goals">Goals</button>
+      <button class="tab-btn" data-tab="planner">Planner</button>
     </nav>
   </header>
 
   <main>
-    <section id="colleges" class="tab-content active">
-      <div id="college-form-container">
-        <h2>Add College</h2>
-        <form id="college-form">
-          <label for="college-name">School Name</label>
-          <input type="text" id="college-name" required>
+    <section id="awards" class="tab-content">
+      <div id="award-form-container" class="form-container">
+        <h2>Add Award / Honor</h2>
+        <form id="award-form">
+          <label for="award-name">Award Name</label>
+          <input type="text" id="award-name" required>
 
-          <label for="college-deadline">Application Deadline</label>
-          <input type="date" id="college-deadline">
+          <label for="award-org">Organization / Issuer</label>
+          <input type="text" id="award-org">
 
-          <label for="college-status">Status</label>
-          <select id="college-status">
-            <option value="Researching">Researching</option>
-            <option value="Applying">Applying</option>
-            <option value="Submitted">Submitted</option>
-            <option value="Decision Received">Decision Received</option>
+          <label for="award-date">Date Received</label>
+          <input type="date" id="award-date">
+
+          <label for="award-level">Level</label>
+          <select id="award-level">
+            <option value="School">School</option>
+            <option value="Regional">Regional</option>
+            <option value="State">State</option>
+            <option value="National">National</option>
+            <option value="International">International</option>
           </select>
 
-          <label for="college-notes">Notes</label>
-          <textarea id="college-notes" rows="3"></textarea>
+          <label for="award-desc">Description</label>
+          <div class="textarea-wrap">
+            <textarea id="award-desc" rows="2" maxlength="100"></textarea>
+            <span class="char-counter" id="award-char-counter">0 / 100</span>
+          </div>
 
-          <button type="submit">Add College</button>
+          <button type="submit">Add Award</button>
         </form>
       </div>
-      <div id="college-list"></div>
+      <div id="award-list"></div>
     </section>
 
-    <section id="activities" class="tab-content">
+    <section id="activities" class="tab-content active">
       <div id="activity-form-container" class="form-container">
         <h2 id="activity-form-title">Add Activity</h2>
         <form id="activity-form">
@@ -111,6 +118,11 @@
             <span class="char-counter" id="activity-char-counter">0 / 150</span>
           </div>
 
+          <div class="checkbox-field">
+            <input type="checkbox" id="activity-continue">
+            <label for="activity-continue">Will continue in college</label>
+          </div>
+
           <div class="form-actions">
             <button type="submit" id="activity-submit-btn">Add Activity</button>
             <button type="button" id="activity-cancel-btn" class="cancel-btn" hidden>Cancel</button>
@@ -120,48 +132,62 @@
       <div id="activity-list"></div>
     </section>
 
-    <section id="essays" class="tab-content">
-      <div id="essay-form-container" class="form-container">
-        <h2>Add Essay</h2>
-        <form id="essay-form">
-          <label for="essay-school">School</label>
-          <select id="essay-school" required>
-            <option value="" disabled selected>Select a college...</option>
+    <section id="goals" class="tab-content">
+      <div id="goal-form-container" class="form-container">
+        <h2>Add Goal</h2>
+        <form id="goal-form">
+          <label for="goal-title">Goal Title</label>
+          <input type="text" id="goal-title" required>
+
+          <label for="goal-category">Category</label>
+          <select id="goal-category">
+            <option value="Academic">Academic</option>
+            <option value="Extracurricular">Extracurricular</option>
+            <option value="Test Prep">Test Prep</option>
+            <option value="Application">Application</option>
+            <option value="Personal">Personal</option>
           </select>
 
-          <label for="essay-prompt">Prompt</label>
-          <textarea id="essay-prompt" rows="2" required></textarea>
+          <label for="goal-deadline">Deadline</label>
+          <input type="date" id="goal-deadline">
 
           <div class="form-row">
             <div class="form-field">
-              <label for="essay-word-limit">Word Limit</label>
-              <input type="number" id="essay-word-limit" min="1">
+              <label for="goal-status">Status</label>
+              <select id="goal-status">
+                <option value="Not Started">Not Started</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Done">Done</option>
+              </select>
             </div>
             <div class="form-field">
-              <label for="essay-word-count">Current Words</label>
-              <input type="number" id="essay-word-count" min="0" value="0">
+              <label for="goal-priority">Priority</label>
+              <select id="goal-priority">
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
             </div>
           </div>
 
-          <label for="essay-status">Status</label>
-          <select id="essay-status">
-            <option value="Not Started">Not Started</option>
-            <option value="Drafting">Drafting</option>
-            <option value="Revising">Revising</option>
-            <option value="Done">Done</option>
-          </select>
+          <label for="goal-notes">Notes</label>
+          <textarea id="goal-notes" rows="2"></textarea>
 
-          <label for="essay-notes">Notes</label>
-          <textarea id="essay-notes" rows="2"></textarea>
-
-          <button type="submit">Add Essay</button>
+          <button type="submit">Add Goal</button>
         </form>
       </div>
-      <div id="essay-list"></div>
+      <div id="goal-list"></div>
     </section>
 
-    <section id="deadlines" class="tab-content">
-      <div id="deadline-list"></div>
+    <section id="planner" class="tab-content">
+      <div id="focus-section">
+        <h2 class="planner-section-title">This Week's Focus</h2>
+        <div id="focus-list"></div>
+      </div>
+      <div id="weekly-planner">
+        <h2 class="planner-section-title">Weekly Planner</h2>
+        <div id="planner-grid"></div>
+      </div>
     </section>
   </main>
 
